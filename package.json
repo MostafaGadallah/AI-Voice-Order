@@ -1,0 +1,26 @@
+{
+  "name": "ai-voice-order",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Voice Order — Arabic voice-ordering demo for a fictional restaurant menu (Groq Whisper + Groq LLM tool calling + browser speechSynthesis)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MostafaGadallah/AI-Voice-Order.git"
+  },
+  "homepage": "https://github.com/MostafaGadallah/AI-Voice-Order#readme",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "test:mock": "node test/walkthrough.mjs",
+    "test": "node test/walkthrough.mjs && node test/shape.mjs"
+  },
+  "engines": {
+    "node": ">=18.17"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}

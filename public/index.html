@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#12100d" />
+<title>AI Voice Order — ديمو طلب بالصوت</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23181512'/%3E%3Cpath d='M12 15.5a2.6 2.6 0 0 0 2.6-2.6V7.2a2.6 2.6 0 1 0-5.2 0v5.7A2.6 2.6 0 0 0 12 15.5Z' fill='%23e8b264'/%3E%3Cpath d='M7 11.4a5 5 0 0 0 10 0M12 16.6V19' fill='none' stroke='%23e8b264' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">AI Voice Order</span>
+    <span class="brand-sub">اطلب بصوتك</span>
+  </div>
+  <div class="chips">
+    <span class="chip" id="modeChip" hidden>MOCK</span>
+    <span class="chip chip-strong" id="turnChip">…</span>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <span class="demo-badge">Demo</span>
+    <h1>اتكلم… والأوردر بيتكوّن لوحده</h1>
+    <p class="hero-sub">اضغط المايك واطلب بالمصري. المساعد بيرد عليك بصوته، والأسعار كلها من المنيو — مش من الموديل.</p>
+  </section>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <section class="talk">
+    <button id="micBtn" class="mic" type="button" aria-label="اضغط عشان تتكلم">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 14.5a3.2 3.2 0 0 0 3.2-3.2V5.6a3.2 3.2 0 1 0-6.4 0v5.7a3.2 3.2 0 0 0 3.2 3.2Z"/>
+        <path d="M5.6 11.2a6.4 6.4 0 0 0 12.8 0M12 17.6V21M8.8 21h6.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="mic-label">اضغط</span>
+    </button>
+    <p class="mic-hint" id="micHint">اضغط عشان تبدأ تسجيل</p>
+    <p class="voice-note" id="voiceNote" hidden></p>
+
+    <form class="typed" id="typedForm" autocomplete="off">
+      <input id="typedInput" type="text" placeholder="أو اكتب طلبك…" aria-label="اكتب طلبك" />
+      <button type="submit" id="sendBtn">ابعت</button>
+    </form>
+
+    <div class="log" id="log" aria-live="polite"></div>
+  </section>
+
+  <section class="menu-section">
+    <div class="section-head">
+      <h2>المنيو</h2>
+      <span class="section-note">السعر بالجنيه</span>
+    </div>
+    <ul class="menu-list" id="menuList"></ul>
+  </section>
+
+  <section class="how">
+    <div class="section-head"><h2>إزاي الديمو شغال</h2></div>
+    <ol class="how-list">
+      <li><strong>صوتك</strong> بيتسجل من المتصفح (MediaRecorder) وبيتبعت للسيرفر.</li>
+      <li><strong>Groq Whisper</strong> بيحوّله نص مصري، وبعدها موديل محادثة بيحوّل الطلب لسلة بأداتين: واحدة بتجيب المنيو <code>get_menu</code>، والتانية بتضيف الصنف للسلة <code>add_to_cart</code>.</li>
+      <li><strong>السيرفر</strong> هو اللي بيحدد الأسعار والتوفر والإجمالي، والموديل ممنوع يخترع رقم.</li>
+      <li><strong>الرد</strong> بيتقرا عليك بصوت المتصفح العربي (speechSynthesis).</li>
+      <li><strong>النطاق</strong>: الطلبات والشكاوى بس. أي سؤال بره النطاق بياخد رفض قصير، وبعد ٣ محاولات الجلسة بتقفل.</li>
+      <li><strong>قبل التأكيد</strong>: اسم، موبايل مصري، وعنوان — والإيميل اختياري. الطلب بيتسجل في قاعدة البيانات وبيتعرض على الشاشة بس، مفيش أي رسالة بتتبعت.</li>
+    </ol>
+  </section>
+
+  <details class="sample" id="sampleCard">
+    <summary>شوف مثال محادثة كاملة (وضع MOCK=1)</summary>
+    <ol class="sample-log">
+      <li><span class="who you">🎙️ عايز كشري</span><span class="who bot">كشري × 1 اتضاف للطلب. سبايسي ولا لأ؟ الإجمالي لحد دلوقتي 45 جنيه.</span></li>
+      <li><span class="who you">🎙️ سبايسي</span><span class="who bot">تمام، كشري سبايسي. تحب معاه حاجة تشربها؟ الإجمالي لحد دلوقتي 45 جنيه.</span></li>
+      <li><span class="who you">🎙️ وكمان كولا</span><span class="who bot">كولا × 1 اتضاف للطلب. الإجمالي لحد دلوقتي 65 جنيه.</span></li>
+      <li><span class="who you">🎙️ وعايز عصير مانجة</span><span class="who bot">للأسف عصير مانجة نفذت النهاردة. الإجمالي لحد دلوقتي 65 جنيه.</span></li>
+      <li><span class="who you">🎙️ وواحد حواوشي</span><span class="who bot">حواوشي لحمة × 1 اتضاف للطلب. الإجمالي لحد دلوقتي 135 جنيه.</span></li>
+      <li><span class="who you">🎙️ تمام كده</span><span class="who bot">تمام. دوس زرار «تأكيد الطلب» تحت وأنا أطلعلك الفاتورة. الإجمالي لحد دلوقتي 135 جنيه.</span></li>
+      <li><span class="who you">🎙️ ايه أكبر بحر في العالم؟</span><span class="who bot">معلش، أنا هنا للطلبات والشكاوى بس.</span></li>
+    </ol>
+    <pre class="sample-order">طلب رقم 1
+الاسم: عميل تجريبي
+الموبايل: 01012345678
+العنوان: الجيزة، الهرم، شارع فيصل، عمارة 12
+- كشري (سبايسي) × 1 = 45 جنيه
+- كولا × 1 = 20 جنيه
+- حواوشي لحمة × 1 = 70 جنيه
+الإجمالي: 135 جنيه</pre>
+  </details>
+</main>
+
+<footer class="cart" id="cartBar">
+  <div class="cart-head">
+    <strong>الطلب</strong>
+    <span id="cartCount">مفيش حاجة لسه</span>
+  </div>
+  <ul class="cart-list" id="cartList"></ul>
+  <div class="cart-total">
+    <span>الإجمالي</span>
+    <strong id="cartTotal">0 جنيه</strong>
+  </div>
+  <button class="confirm" id="confirmBtn" type="button" disabled>تأكيد الطلب</button>
+</footer>
+
+<div class="sheet" id="checkoutSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-head">
+      <h3 id="sheetTitle">بيانات التوصيل</h3>
+      <button type="button" class="ghost" id="closeSheet">إغلاق</button>
+    </div>
+    <pre class="sheet-order" id="sheetOrder"></pre>
+    <form id="checkoutForm" novalidate>
+      <label>الاسم <input name="name" autocomplete="name" /></label>
+      <label>رقم الموبايل <input name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" /></label>
+      <label>العنوان <textarea name="address" rows="2" placeholder="المحافظة، المنطقة، الشارع، رقم العمارة"></textarea></label>
+      <label>الإيميل <span class="opt">(اختياري)</span> <input name="email" type="email" autocomplete="email" /></label>
+      <p class="hint">الديمو مش بيبعت الطلب لأي حد: بيتسجل في قاعدة البيانات وبيتعرض على الشاشة بس.</p>
+      <p class="err" id="checkoutErr" hidden></p>
+      <button type="submit" class="confirm" id="checkoutSubmit">أكد الطلب</button>
+    </form>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
